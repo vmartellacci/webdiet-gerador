@@ -4,7 +4,9 @@ Foto + tema → capa e carrossel em PNG (1080×1350, ou story 1080×1920), no es
 (capa com degradê e pílula, miolo em papel claro com cartão de foto, régua "Arraste para o lado") e identidade WebDiet
 (Fraunces + DM Sans, grafite/lima/verde/claro, símbolo e @webdiet.com.br).
 
-**Site (estático, sem servidor):** https://vmartellacci.github.io/webdiet-gerador/ · **Código:** https://github.com/vmartellacci/webdiet-gerador
+> **v1.4: a página agora vive no app unificado WebDiet posts** (Texto no Traço + Post com cartão + Carrossel científico): https://vmartellacci.github.io/texto-no-traco/ · código: https://github.com/vmartellacci/texto-no-traco. Este repositório fica só com as ferramentas de linha de comando (`render_post.py`, `buscar_fotos.py`, `baixar_instagram.py`) e o renderizador `gerador.js`; a página `index.html` aqui não é mais mantida.
+
+**Código deste repositório:** https://github.com/vmartellacci/webdiet-gerador
 
 ## Rodando por tema novo
 1. **Estudo** (feito no chat): ≤ ~6 meses, aberto na fonte real (revista/PubMed/DOI), desenho sólido, número nunca inventado, limitações anotadas.
