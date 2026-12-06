@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebDiet · Gerador de posts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1E2423;--bg:#262a2b;--panel:#2e3334;--panel2:#363c3d;--line:rgba(255,255,255,.12);--txt:#F2EFEF;--mut:rgba(242,239,239,.62);--lima:#DBE826;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 "DM Sans",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font:600 20px "Fraunces",serif;margin:0}
+.badge{font-size:12px;background:var(--lima);color:var(--ink);padding:2px 9px;border-radius:99px;font-weight:700}
+header .sp{flex:1}
+main{display:grid;grid-template-columns:minmax(340px,460px) 1fr;gap:18px;padding:18px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:12px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0}
+summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--mut)} details[open] summary::after{content:"–"}
+.body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:9px}
+label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px;text-transform:uppercase;letter-spacing:.06em}
+input[type=text],textarea,select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:15px "DM Sans",sans-serif;width:100%;text-transform:none;letter-spacing:0}
+textarea{min-height:64px;resize:vertical}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap} .row>*{flex:1;min-width:120px}
+button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:700 14px "DM Sans",sans-serif;cursor:pointer}
+button:hover{border-color:var(--lima)} button.pri{background:var(--lima);color:var(--ink);border-color:var(--lima)}
+button.sm{padding:4px 8px;font-size:12px}
+.hint{font-size:12.5px;color:var(--mut)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.res figure{margin:0;position:relative;cursor:pointer;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#111}
+.res figure:hover{border-color:var(--lima)} .res figure.on{border-color:var(--lima)}
+.res img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.res figcaption{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;padding:10px 5px 3px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
+.slide{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.slide .hd{display:flex;gap:6px;align-items:center}.slide .hd b{flex:1}
+.stage{background:#1b1e1f;border:1px solid var(--line);border-radius:14px;padding:14px;position:sticky;top:64px}
+.stage .cv{display:flex;justify-content:center}
+canvas#pv{max-width:100%;max-height:calc(100vh - 230px);width:auto;height:auto;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.nav{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}
+.thumbs{display:flex;gap:6px;overflow:auto;margin-top:10px;padding-bottom:4px}
+.thumbs img{height:84px;border-radius:5px;border:2px solid transparent;cursor:pointer}.thumbs img.on{border-color:var(--lima)}
+.warn{color:#ffb4a2;font-size:12.5px;min-height:1em}
+.info{font-size:12px;color:var(--mut);text-align:center;margin-top:6px;min-height:1.2em}
+</style>
+</head>
+<body>
+<header>
+  <h1>WebDiet · Gerador de posts</h1><span class="badge" id="ver">v?</span>
+  <span class="hint">Foto + tema → capa e carrossel em PNG, estilo editorial com a identidade WebDiet.</span>
+  <span class="sp"></span>
+  <button id="btnNovo" class="sm">Novo</button>
+</header>
+<main>
+<div class="col">
+
+<details open><summary>1 · Foto</summary><div class="body">
+  <div class="row"><label>Enviar do computador<input id="file" type="file" accept="image/*"></label></div>
+  <label>Buscar foto livre (Openverse + Wikimedia Commons)
+    <div class="row"><input id="q" type="text" placeholder="ex.: woman lifting weights gym"><button id="btnBuscar" class="pri" style="flex:0 0 auto;min-width:0">Buscar</button></div></label>
+  <div class="hint">Busque em inglês, rende mais. Só licenças que permitem uso comercial (sem NC/ND). Clique para escolher. Fotos com “BY” exigem crédito: ele entra sozinho na lâmina de fonte.</div>
+  <div id="busca-status" class="hint"></div>
+  <div class="res" id="res"></div>
+  <label>Crédito da foto (aparece na lâmina de fonte)<input id="credito" type="text" placeholder="Foto: Nome / Fonte, CC BY 2.0"></label>
+  <label class="row" style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0"><input type="checkbox" id="creditoArte" style="width:auto;flex:0"> também escrever o crédito na capa</label>
+  <div class="row"><button id="btnSemFoto" class="sm">Remover foto (capa tipográfica)</button></div>
+  <div class="hint">Foto de terceiros (ex.: Instagram) só com autorização do autor.</div>
+</div></details>
+
+<details open><summary>2 · Capa</summary><div class="body">
+  <label>Etiqueta<input id="c_tag" type="text" placeholder="Estudo · Nature Medicine 2026"></label>
+  <label>Manchete (*ênfase*, | quebra linha)<textarea id="c_headline" placeholder="Tirzepatida emagrece. O *treino de força* protege o que fica"></textarea></label>
+  <label>Subtítulo<input id="c_sub" type="text" placeholder="Ensaio clínico com 120 adultos, 40 semanas"></label>
+  <label>Rodapé<input id="c_rodape" type="text" placeholder="Arraste para o lado"></label>
+</div></details>
+
+<details open><summary>3 · Carrossel (opcional)</summary><div class="body">
+  <div id="slides" class="col" style="gap:10px"></div>
+  <div class="row">
+    <button data-add="texto" class="sm">+ Texto + foto</button><button data-add="dado" class="sm">+ Números</button>
+    <button data-add="lista" class="sm">+ Lista</button><button data-add="fonte" class="sm">+ Fonte e limites</button>
+  </div>
+  <label>JSON do carrossel (colar / copiar)<textarea id="json" style="min-height:90px;font-family:monospace;font-size:12px"></textarea></label>
+  <div class="row"><button id="btnJsonAplicar" class="sm">Aplicar JSON</button><button id="btnJsonCopiar" class="sm">Copiar JSON</button></div>
+</div></details>
+
+<details><summary>4 · Estilo</summary><div class="body">
+  <div class="row">
+    <label>Capa<select id="layout"><option value="sobre">Sobre a foto (padrão)</option><option value="cartao">Cartão</option><option value="faixa">Faixa + foto</option><option value="tipografico">Tipográfico</option></select></label>
+    <label>Cor<select id="swatch"><option value="grafite">Grafite + lima</option><option value="lima">Lima</option><option value="verde">Verde</option><option value="claro">Claro</option></select></label>
+  </div>
+  <div class="row">
+    <label>Miolo<select id="miolo"><option value="claro">Papel claro (padrão)</option><option value="igual">Igual à capa</option><option value="grafite">Grafite</option><option value="verde">Verde</option><option value="lima">Lima</option></select></label>
+    <label>Formato<select id="formato"><option value="post">Post 1080×1350</option><option value="story">Story 1080×1920</option></select></label>
+  </div>
+  <div class="row">
+    <label>Texto na capa<select id="textoModo"><option value="auto">Automático</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select></label>
+    <label>Posição do texto<select id="posicao"><option value="">Automática</option><option value="base">Embaixo</option><option value="topo">Em cima</option></select></label>
+  </div>
+  <label>Ajuste vertical <span id="ajv">0</span>%<input id="ajusteY" type="range" min="-15" max="15" step="1" value="0"></label>
+  <label>@ da marca<input id="handle" type="text" value="@webdiet.com.br"></label>
+  <div class="hint">O contraste é calculado sozinho: o texto vai para a zona mais calma da foto e muda de cor/degradê se ela for clara demais.</div>
+</div></details>
+
+</div>
+
+<div class="col">
+  <div class="stage">
+    <div class="cv"><canvas id="pv" width="1080" height="1350"></canvas></div>
+    <div class="info" id="info"></div><div class="warn" id="warn"></div>
+    <div class="nav">
+      <button id="prev" class="sm">◀</button><span id="pos">1 / 1</span><button id="next" class="sm">▶</button>
+      <button id="btnPng" class="pri">Baixar PNG deste slide</button><button id="btnTodos">Baixar todos</button>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+</div>
+</main>
+<script src="gerador.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = (id) => document.getElementById(id);
+const KEY = 'webdiet-gerador-v1';
+$('ver').textContent = WD.VERSION;
+let photo = null, photoSrc = '', results = [], outs = [], cur = 0, timer = 0, seq = 0;
+const DEF = {
+  estilo:'ofit', layout:'sobre', swatch:'grafite', miolo:'claro', formato:'post', textoModo:'auto', posicao:'', ajusteY:0, handle:'@webdiet.com.br', credito:'', creditoNaArte:false,
+  capa:{tag:'',headline:'Escreva sua *manchete* aqui',sub:'',rodape:''}, slides:[]
+};
+let spec = JSON.parse(JSON.stringify(DEF));
+const TPL = {
+  texto:{tipo:'texto',tag:'O achado',titulo:'',corpo:'',foto:true},
+  dado:{tipo:'dado',tag:'Os números',numero:'',rotulo:'',barras:[],tabela:null,corpo:''},
+  lista:{tipo:'lista',tag:'Na prática',titulo:'',itens:[]},
+  fonte:{tipo:'fonte',tag:'Fonte e limites',titulo:'De onde vem *isso*',citacao:'',limites:[],cta:'Salve e envie pra um colega'}
+};
+const lines = (s) => String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const num = (s) => parseFloat(String(s).replace(/[^\d,.\-]/g,'').replace(',','.')) || 0;
+
+// ---------- spec <-> formulário
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({spec, photoSrc: photoSrc.startsWith('data:')?'':photoSrc})); }catch(e){} }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.spec){ spec = Object.assign({}, DEF, s.spec); if(s.photoSrc) setPhoto(s.photoSrc, true); } }catch(e){} }
+function readCommon(){
+  spec.layout=$('layout').value; spec.swatch=$('swatch').value; spec.miolo=$('miolo').value; spec.formato=$('formato').value; spec.textoModo=$('textoModo').value;
+  spec.posicao=$('posicao').value||undefined; spec.ajusteY=+$('ajusteY').value; spec.handle=$('handle').value||'@webdiet.com.br'; spec.credito=$('credito').value; spec.creditoNaArte=$('creditoArte').checked;
+  spec.capa={tag:$('c_tag').value,headline:$('c_headline').value,sub:$('c_sub').value,rodape:$('c_rodape').value};
+  $('ajv').textContent=spec.ajusteY;
+}
+function writeCommon(){
+  $('layout').value=spec.layout; $('swatch').value=spec.swatch; $('miolo').value=spec.miolo||'claro'; $('formato').value=spec.formato||'post'; $('textoModo').value=spec.textoModo||'auto';
+  $('posicao').value=spec.posicao||''; $('ajusteY').value=spec.ajusteY||0; $('ajv').textContent=spec.ajusteY||0; $('handle').value=spec.handle||'@webdiet.com.br'; $('credito').value=spec.credito||''; $('creditoArte').checked=!!spec.creditoNaArte;
+  const c=spec.capa||{}; $('c_tag').value=c.tag||''; $('c_headline').value=c.headline||''; $('c_sub').value=c.sub||''; $('c_rodape').value=c.rodape||'';
+}
+// ---------- editor de slides
+const F = {
+  texto:[['tag','Etiqueta','t'],['titulo','Título','ta'],['corpo','Texto (linha em branco = novo parágrafo)','ta'],['foto','Mostrar a foto no slide','cb']],
+  dado:[['tag','Etiqueta','t'],['numero','Número grande (ex.: 1,09 kg)','t'],['rotulo','Legenda do número','t'],['barras','Barras: rótulo | valor | texto | * (destaque)','ta:barras'],['tabela','Tabela: 1ª linha = colunas (A | B); depois rótulo | A | B','ta:tabela'],['corpo','Texto de apoio','ta']],
+  lista:[['tag','Etiqueta','t'],['titulo','Título','ta'],['itens','Itens (um por linha)','ta:lines']],
+  fonte:[['tag','Etiqueta','t'],['titulo','Título','ta'],['citacao','Referência completa','ta'],['limites','Limitações (uma por linha)','ta:lines'],['cta','Botão final','t']]
+};
+function getVal(s,k,kind){
+  const v=s[k]; if(kind==='ta:lines') return (v||[]).join('\n');
+  if(kind==='ta:barras') return (s.barras||[]).map(b=>[b.rotulo,b.valor,b.texto,b.destaque?'*':''].join(' | ').replace(/( \| )+$/,'')).join('\n');
+  if(kind==='ta:tabela'){ const t=s.tabela; if(!t) return ''; return [(t.cols||[]).join(' | ')].concat((t.linhas||[]).map(r=>r.join(' | '))).join('\n'); }
+  return v==null?'':v;
+}
+function setVal(s,k,kind,raw){
+  if(kind==='ta:lines') s[k]=lines(raw);
+  else if(kind==='ta:barras') s.barras=lines(raw).map(l=>{const p=l.split('|').map(x=>x.trim()); return {rotulo:p[0],valor:num(p[1]),texto:p[2]||p[1],destaque:p[3]==='*'};});
+  else if(kind==='ta:tabela'){ const L=lines(raw); if(!L.length){s.tabela=null;return;} s.tabela={cols:L[0].split('|').map(x=>x.trim()),linhas:L.slice(1).map(l=>l.split('|').map(x=>x.trim()))}; }
+  else s[k]=raw;
+}
+function buildSlides(){
+  const box=$('slides'); box.innerHTML='';
+  (spec.slides||[]).forEach((s,i)=>{
+    const d=document.createElement('div'); d.className='slide';
+    d.innerHTML='<div class="hd"><b>Slide '+(i+2)+' · '+s.tipo+'</b><button class="sm" data-a="up">↑</button><button class="sm" data-a="dn">↓</button><button class="sm" data-a="rm">remover</button></div>';
+    (F[s.tipo]||[]).forEach(([k,lab,kind])=>{
+      const l=document.createElement('label'); l.textContent=lab; let el;
+      if(kind==='cb'){ el=document.createElement('input'); el.type='checkbox'; el.checked=s[k]!==false; el.style.width='auto'; el.addEventListener('change',()=>{s[k]=el.checked;go();}); l.style.flexDirection='row'; l.style.alignItems='center'; l.prepend(el); }
+      else{ el=document.createElement(kind==='t'?'input':'textarea'); if(kind==='t') el.type='text'; el.value=getVal(s,k,kind); if(kind==='ta:tabela') el.placeholder='Só medicação | Com treino\nSupino | −4,1 kg | +4,7 kg';
+        el.addEventListener('input',()=>{setVal(s,k,kind,el.value);go();}); l.appendChild(el); }
+      d.appendChild(l);
+    });
+    d.querySelector('[data-a=up]').onclick=()=>{ if(i>0){[spec.slides[i-1],spec.slides[i]]=[spec.slides[i],spec.slides[i-1]]; buildSlides(); go();} };
+    d.querySelector('[data-a=dn]').onclick=()=>{ if(i<spec.slides.length-1){[spec.slides[i+1],spec.slides[i]]=[spec.slides[i],spec.slides[i+1]]; buildSlides(); go();} };
+    d.querySelector('[data-a=rm]').onclick=()=>{ spec.slides.splice(i,1); buildSlides(); go(); };
+    box.appendChild(d);
+  });
+  $('json').value=JSON.stringify(exportSpec(),null,1);
+}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ spec.slides.push(JSON.parse(JSON.stringify(TPL[b.dataset.add]))); buildSlides(); go(); cur=spec.slides.length; });
+function exportSpec(){ const o=JSON.parse(JSON.stringify(spec)); o.estilo='ofit'; return o; }
+$('btnJsonAplicar').onclick=()=>{ try{ const j=JSON.parse($('json').value); spec=Object.assign({},DEF,j); writeCommon(); buildSlides(); go(); }catch(e){ alert('JSON inválido: '+e.message); } };
+$('btnJsonCopiar').onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText($('json').value); };
+$('btnNovo').onclick=()=>{ if(confirm('Começar um post novo? (apaga o texto atual)')){ spec=JSON.parse(JSON.stringify(DEF)); photo=null; photoSrc=''; $('res').innerHTML=''; writeCommon(); buildSlides(); cur=0; go(); } };
+
+// ---------- foto
+function setPhoto(src, quiet){
+  return WD.loadImage(src).then(img=>{ photo=img; photoSrc=src; go(); }).catch(e=>{ if(!quiet) alert('Não consegui carregar essa imagem (o servidor pode bloquear). Baixe e envie do computador.'); });
+}
+$('file').onchange=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>setPhoto(r.result); r.readAsDataURL(f); };
+$('btnSemFoto').onclick=()=>{ photo=null; photoSrc=''; document.querySelectorAll('.res figure.on').forEach(x=>x.classList.remove('on')); go(); };
+document.addEventListener('paste',(e)=>{ const it=[...(e.clipboardData||{items:[]}).items].find(i=>i.type.startsWith('image/')); if(it){ const r=new FileReader(); r.onload=()=>setPhoto(r.result); r.readAsDataURL(it.getAsFile()); } });
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,(e)=>{ e.preventDefault(); if(ev==='drop'&&e.dataTransfer.files[0]&&e.dataTransfer.files[0].type.startsWith('image/')){ const r=new FileReader(); r.onload=()=>setPhoto(r.result); r.readAsDataURL(e.dataTransfer.files[0]); } }));
+const okLic=(l)=>!/nc|nd/.test(l||'');
+async function openverse(q){
+  const out=[];
+  for(const tall of [true,false]){
+    const u=new URL('https://api.openverse.org/v1/images/'); u.search=new URLSearchParams({q,license_type:'commercial',mature:'false',page_size:'20',...(tall?{aspect_ratio:'tall'}:{category:'photograph'})});
+    try{ const r=await fetch(u); if(!r.ok) continue; const j=await r.json();
+      (j.results||[]).filter(x=>okLic(x.license)).forEach(x=>out.push({fonte:'Openverse',thumb:x.thumbnail,url:x.url,w:x.width||0,h:x.height||0,titulo:x.title||'',autor:x.creator||'',lic:(['cc0','pdm'].includes(x.license)?x.license.toUpperCase():'CC '+x.license.toUpperCase()+(x.license_version?' '+x.license_version:'')),need:!['cc0','pdm'].includes(x.license),landing:x.foreign_landing_url||''})); }catch(e){}
+  }
+  return out;
+}
+async function commons(q){
+  const u=new URL('https://commons.wikimedia.org/w/api.php'); u.search=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:q+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'30',prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiurlwidth:'1600'});
+  try{ const j=await (await fetch(u)).json(); const P=Object.values((j.query||{}).pages||{}); const BAD=/diagram|chart|graph|table|figure|logo|map|screenshot|flow|study|trial|review|analysis|poster|scheme|svg/i;
+    return P.map(p=>{const ii=(p.imageinfo||[])[0]; if(!ii||ii.mime!=='image/jpeg'||BAD.test(p.title)) return null; const m=ii.extmetadata||{}; const ln=(m.LicenseShortName||{}).value||''; if(/NC|ND/i.test(ln)||!ln) return null; const au=(m.Artist||{}).value||''; const tmp=document.createElement('div'); tmp.innerHTML=au;
+      return {fonte:'Wikimedia Commons',thumb:ii.thumburl,url:ii.thumburl||ii.url,w:ii.width,h:ii.height,titulo:p.title.replace(/^File:|\.\w+$/g,''),autor:tmp.textContent.trim().slice(0,60),lic:ln,need:!/cc0|public domain|pd/i.test(ln),landing:ii.descriptionurl};}).filter(Boolean); }catch(e){ return []; }
+}
+$('btnBuscar').onclick=async()=>{
+  const q=$('q').value.trim(); if(!q) return; $('busca-status').textContent='Buscando…'; $('res').innerHTML='';
+  const [a,b]=await Promise.all([openverse(q),commons(q)]); const seen=new Set(); results=[];
+  [...a,...b].forEach(r=>{ const k=r.titulo.toLowerCase().replace(/\W+/g,'').slice(0,40)+r.autor; if(seen.has(k)||!r.thumb) return; seen.add(k); results.push(r); });
+  results.sort((x,y)=>{const sc=(r)=>(r.h>r.w?2:0)+(Math.max(r.w,r.h)>=1600?1:0); return sc(y)-sc(x);});
+  results=results.slice(0,24); $('busca-status').textContent=results.length?results.length+' opções (as melhores primeiro). Clique para usar.':'Nada encontrado. Tente outras palavras (em inglês) ou envie a sua foto.';
+  results.forEach((r,i)=>{ const f=document.createElement('figure'); f.innerHTML='<img loading="lazy" src="'+r.thumb+'" alt=""><figcaption>'+r.lic+(r.w&&r.w<1080?' ⚠ baixa':'')+'</figcaption>'; f.title=r.titulo+' · '+r.autor+' · '+r.lic; f.querySelector('img').onerror=()=>f.remove();
+    f.onclick=async()=>{ document.querySelectorAll('.res figure.on').forEach(x=>x.classList.remove('on')); f.classList.add('on'); $('busca-status').textContent='Carregando a foto…';
+      await setPhoto(r.url); $('busca-status').textContent='Foto aplicada.';
+      if(r.need||r.lic.indexOf('CC BY')===0){ $('credito').value='Foto: '+(r.autor||'autor desconhecido')+' / '+r.fonte+', '+r.lic; } else { $('credito').value=''; }
+      go(); };
+    $('res').appendChild(f); });
+};
+$('q').addEventListener('keydown',e=>{ if(e.key==='Enter') $('btnBuscar').click(); });
+
+// ---------- render
+async function draw(){
+  const my=++seq; readCommon(); save();
+  try{
+    const s=exportSpec(); if(!photo) s.layout = s.layout==='tipografico'?'tipografico':s.layout;
+    const r=await WD.renderAll(s, photo); if(my!==seq) return; outs=r; if(cur>=outs.length) cur=outs.length-1; show();
+    $('thumbs').innerHTML=''; r.forEach((o,i)=>{ const im=new Image(); const t=document.createElement('canvas'); const k=110/o.canvas.width; t.width=110; t.height=Math.round(o.canvas.height*k); t.getContext('2d').drawImage(o.canvas,0,0,t.width,t.height); im.src=t.toDataURL('image/jpeg',.7); im.className=i===cur?'on':''; im.onclick=()=>{cur=i;show();}; $('thumbs').appendChild(im); });
+  }catch(e){ $('warn').textContent='Erro ao renderizar: '+e.message; console.error(e); }
+}
+function show(){
+  const o=outs[cur]; if(!o) return; const pv=$('pv'); pv.width=o.canvas.width; pv.height=o.canvas.height; pv.getContext('2d').drawImage(o.canvas,0,0);
+  $('pos').textContent=(cur+1)+' / '+outs.length; document.querySelectorAll('#thumbs img').forEach((im,i)=>im.className=i===cur?'on':'');
+  const i=o.info||{}; $('warn').textContent=i.aviso||''; const p=i.placement||{};
+  $('info').textContent=[i.tipo, p.posicao&&('texto '+p.posicao), (i.cor&&i.cor.modo)&&('modo '+i.cor.modo)].filter(Boolean).join(' · ');
+}
+function go(){ clearTimeout(timer); timer=setTimeout(()=>{ draw(); $('json').value=JSON.stringify(exportSpec(),null,1); },160); }
+function dl(i){ const o=outs[i]; if(!o) return; const a=document.createElement('a'); a.download='webdiet-'+String(i+1).padStart(2,'0')+'-'+(spec.formato||'post')+'.png'; a.href=o.canvas.toDataURL('image/png'); a.click(); }
+$('btnPng').onclick=()=>dl(cur);
+$('btnTodos').onclick=async()=>{ for(let i=0;i<outs.length;i++){ dl(i); await new Promise(r=>setTimeout(r,350)); } };
+$('prev').onclick=()=>{ cur=Math.max(0,cur-1); show(); }; $('next').onclick=()=>{ cur=Math.min(outs.length-1,cur+1); show(); };
+document.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if(e.key==='ArrowLeft') $('prev').click(); if(e.key==='ArrowRight') $('next').click(); });
+document.querySelectorAll('select, input[type=range], #c_tag,#c_headline,#c_sub,#c_rodape,#handle,#credito,#creditoArte').forEach(el=>el.addEventListener('input',go));
+load(); writeCommon(); buildSlides(); WD.loadFonts().then(go);
+})();
+</script>
+</body>
+</html>
